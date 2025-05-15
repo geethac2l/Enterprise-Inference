@@ -49,13 +49,8 @@ serviceAccount:
 
 podAnnotations: {}
 
-podSecurityContext:
-  runAsNonRoot: true
-  runAsUser: 1001
-  runAsGroup: 0
-  fsGroup: 0
-  seccompProfile:
-    type: RuntimeDefault
+podSecurityContext: {}
+  # fsGroup: 2000
 
 securityContext:
   readOnlyRootFilesystem: true
@@ -64,7 +59,7 @@ securityContext:
   runAsUser: 1001
   capabilities:
     drop:
-      - ALL
+    - ALL
   seccompProfile:
     type: RuntimeDefault
   # Init container sets the downloaded model dir to be group writable, so that container
@@ -81,20 +76,10 @@ apisix:
   enabled: false
 
 ingress:
-  enabled: false # Set to true to enable the Ingress resource
+  enabled: false  # Set to true to enable the Ingress resource
   host: ""
   namespace: default
   secretname: ""
-
-route:
-  enabled: false
-  host: ""
-  tls:
-    termination: "edge"
-    insecureEdgeTerminationPolicy: "Redirect"
-
-# Platform type: openshift or vanilla kubernetes
-platform: vanilla
 
 oidc:
   realm: master
@@ -102,10 +87,8 @@ oidc:
   client_secret: ""
   discovery: http://keycloak.default.svc.cluster.local/realms/master/.well-known/openid-configuration
   introspection_endpoint: http://keycloak.default.svc.cluster.local/realms/master/protocol/openid-connect/token/introspect
-  use_jwks: true
 
-resources:
-  {}
+resources: {}
   # We usually recommend not to specify default resources and to leave this as a conscious
   # choice for the user. This also increases chances charts run on environments with little
   # resources, such as Minikube. If you do want to specify resources, uncomment the following
@@ -160,22 +143,11 @@ startupProbe:
 #   periodSeconds: 5
 #   failureThreshold: 120
 
-affinity:
-  nodeAffinity:
-    requiredDuringSchedulingIgnoredDuringExecution:
-      nodeSelectorTerms:
-      - matchExpressions:
-        - key: role
-          operator: In
-          values: ["inference"]
-      - matchExpressions:
-        - key: role
-          operator: In
-          values: ["inference-xeon"]
-      - matchExpressions:
-        - key: role
-          operator: In
-          values: ["inference-cpu"]
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
 
 LLM_MODEL_ID: Intel/neural-chat-7b-v3-3
 

@@ -20,20 +20,21 @@ apisix:
       - key: "node-role.kubernetes.io/control-plane"
         operator: "Exists"
         effect: "NoSchedule"
-      - key: "node-role.kubernetes.io/master"
-        operator: "Exists"
-        effect: "NoSchedule"
     affinity:
       nodeAffinity:
-        requiredDuringSchedulingIgnoredDuringExecution:
-          nodeSelectorTerms:
-          - matchExpressions:
-            - key: role
-              operator: In
-              values: ["infra"]
-          - matchExpressions:
-            - key: node-role.kubernetes.io/control-plane
-              operator: Exists
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: "node-role.kubernetes.io/inference-infra"
+                  operator: In
+                  values:
+                    - "true"
+          - weight: 50
+            preference:
+              matchExpressions:
+                - key: "node-role.kubernetes.io/control-plane"
+                  operator: Exists
       podAntiAffinity:
         preferredDuringSchedulingIgnoredDuringExecution:
           - weight: 100
@@ -43,9 +44,6 @@ apisix:
                   app: auth-apisix
               topologyKey: "kubernetes.io/hostname"
   etcd:
-    image:
-      repository: bitnamilegacy/etcd
-      tag: 3.5.10-debian-11-r2
     auth:    
       tls:        
         enabled: false        
@@ -56,20 +54,21 @@ apisix:
       - key: "node-role.kubernetes.io/control-plane"
         operator: "Exists"
         effect: "NoSchedule"
-      - key: "node-role.kubernetes.io/master"
-        operator: "Exists"
-        effect: "NoSchedule"
     affinity:
       nodeAffinity:
-        requiredDuringSchedulingIgnoredDuringExecution:
-          nodeSelectorTerms:
-          - matchExpressions:
-            - key: role
-              operator: In
-              values: ["infra"]
-          - matchExpressions:
-            - key: node-role.kubernetes.io/control-plane
-              operator: Exists
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: "node-role.kubernetes.io/inference-infra"
+                  operator: In
+                  values:
+                    - "true"
+          - weight: 50
+            preference:
+              matchExpressions:
+                - key: "node-role.kubernetes.io/control-plane"
+                  operator: Exists
       podAntiAffinity:
         preferredDuringSchedulingIgnoredDuringExecution:
           - weight: 100
@@ -77,7 +76,7 @@ apisix:
               labelSelector:
                 matchLabels:
                   app: auth-apisix
-              topologyKey: "kubernetes.io/hostname"  
+              topologyKey: "kubernetes.io/hostname"    
   dashboard:
     enabled: false
 
@@ -85,21 +84,22 @@ apisix:
     - key: "node-role.kubernetes.io/control-plane"
       operator: "Exists"
       effect: "NoSchedule"
-    - key: "node-role.kubernetes.io/master"
-      operator: "Exists"
-      effect: "NoSchedule"
   affinity:
-      nodeAffinity:
-        requiredDuringSchedulingIgnoredDuringExecution:
-          nodeSelectorTerms:
-          - matchExpressions:
-            - key: role
-              operator: In
-              values: ["infra"]
-          - matchExpressions:
-            - key: node-role.kubernetes.io/control-plane
-              operator: Exists
-      podAntiAffinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: "node-role.kubernetes.io/inference-infra"
+                operator: In
+                values:
+                  - "true"
+        - weight: 50
+          preference:
+            matchExpressions:
+              - key: "node-role.kubernetes.io/control-plane"
+                operator: Exists
+    podAntiAffinity:
         preferredDuringSchedulingIgnoredDuringExecution:
           - weight: 100
             podAffinityTerm:

@@ -1,4 +1,4 @@
-# Copyright (C) 2024-2025 Intel Corporation
+# Copyright (C) 2024 Intel Corporation
 # SPDX-License-Identifier: Apache-2.0
 {{- if .Values.apisix.enabled }}
 apiVersion: apisix.apache.org/v2
@@ -11,7 +11,7 @@ spec:
   - name: {{ include "teirerank.fullname" . }}-apisixroute
     match:
       hosts:
-      - {{ .Values.route.host | default .Values.ingress.host }}
+      - {{ .Values.ingress.host }}
       paths:
       # - /{{ .Values.RERANK_MODEL_ID | splitList "/" | last }}/*
       {{- if not .Values.accelDevice }}
@@ -21,23 +21,16 @@ spec:
       {{- end }}
     backends:
     - serviceName: {{ include "teirerank.fullname" . }}-service
-      servicePort: {{- if .Values.route.enabled }}
-                     teirerank
-                   {{- else }}
-                     80
-                   {{- end }}
+      servicePort: 80
     plugins:
     - name: openid-connect
       enable: true
-      secretRef: {{ include "teirerank.fullname" . }}-secret
       config:
+        client_id: {{ .Values.oidc.client_id }}
+        client_secret: {{ .Values.oidc.client_secret }}
         discovery: {{ .Values.oidc.discovery }}
-        {{- if eq .Values.platform "openshift" }}
-        use_jwks: {{ .Values.oidc.use_jwks }}
-        {{- else }}
         introspection_endpoint: {{ .Values.oidc.introspection_endpoint }}
         introspection_endpoint_auth_method: client_secret_basic
-        {{- end }}
         scope: openid profile email
         bearer_only: true
         realm: master
